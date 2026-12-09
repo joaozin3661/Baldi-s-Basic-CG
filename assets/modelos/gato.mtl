@@ -1,0 +1,65 @@
+# Materiais de gato.obj (gerado por ferramentas/gera_modelos.py)
+
+newmtl pelo
+Ka 0.900 0.500 0.150
+Kd 0.900 0.500 0.150
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl claro
+Ka 0.950 0.800 0.600
+Kd 0.950 0.800 0.600
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl nariz
+Ka 0.850 0.450 0.550
+Kd 0.850 0.450 0.550
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl olho
+Ka 0.300 0.750 0.250
+Kd 0.300 0.750 0.250
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl pupila
+Ka 0.030 0.030 0.030
+Kd 0.030 0.030 0.030
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl bigode
+Ka 0.900 0.900 0.900
+Kd 0.900 0.900 0.900
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl coleira
+Ka 0.150 0.350 0.950
+Kd 0.150 0.350 0.950
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl sino
+Ka 0.950 0.800 0.200
+Kd 0.950 0.800 0.200
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2

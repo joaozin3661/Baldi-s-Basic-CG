@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "jogador.h"
 #include "frequencia.h"
+#include "som.h"
 #include <cmath>
 #include <cstdio>
 
@@ -41,6 +42,9 @@ void mudaEstado(EstadoJogo novo) {
     if (jogo.estado == novo) return;
     printf("Estado: %s -> %s\n", nomeEstado(jogo.estado), nomeEstado(novo));   // útil para depurar
     jogo.estado = novo;
+    if (novo == JOGO_JOGANDO) tocaSom(SOM_SINAL);   // sinal da escola: começou
+    if (novo == JOGO_VITORIA) tocaSom(SOM_VITORIA);
+    if (novo == JOGO_DERROTA) tocaSom(SOM_DERROTA);
 }
 
 void atualizaJogo(float dt) {

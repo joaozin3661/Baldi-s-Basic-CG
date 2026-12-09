@@ -5,9 +5,13 @@
 #include "jogo.h"
 #include "frequencia.h"
 #include "gl_includes.h"
+#include "modelo.h"
+#include "som.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+
+static Modelo *modeloGato = NULL;   // assets/modelos/gato.obj (NULL = primitivas GLUT)
 
 Gato gatos[NUM_GATOS];
 
@@ -174,6 +178,7 @@ bool interageComGato() {
     Gato &g = *escolhido;
     if (g.estado == GATO_ACARICIADO) {   // gato comum já no colo: só prolonga, sem felicidade extra
         g.tempoNoEstado = 0.0f;
+        tocaSom(SOM_RONRONO, 0.7f);
         return true;
     }
 
@@ -182,6 +187,8 @@ bool interageComGato() {
     mudaFelicidade(FELICIDADE_POR_CARINHO);
     g.yaw = atan2f(jogador.x - g.x, -(jogador.z - g.z));   // vira para o jogador
     trocaEstado(g, GATO_ACARICIADO);
+    tocaSom(SOM_MIAU);
+    tocaSom(SOM_RONRONO, 0.7f);
     return true;
 }
 
@@ -309,6 +316,8 @@ static void iniciaUmGato(Gato &g, TipoGato tipo, char simbolo, int lReserva, int
 }
 
 void iniciaGatos() {
+    // Modelo 3D (aula 24): carregado uma vez; sem o arquivo, o gato de primitivas é usado.
+    if (!modeloGato) modeloGato = carregaModelo("gato.obj");
     iniciaUmGato(gatos[0], GATO_COMUM, CEL_GATO, 1, 1);
     iniciaUmGato(gatos[1], GATO_GUIA, CEL_GATO_GUIA, 1, 2);
 }
@@ -359,6 +368,128 @@ static void pata(float x, float z, float anguloGraus) {
     glPopMatrix();
 }
 
+// Pose do gato neste quadro, calculada a partir do estado (desenhaGato) e usada para montá-lo.
+struct Pose {
+    float passada;       // ângulo das patas, em graus
+    float rabo;          // balanço do rabo para os lados
+    float raboErguido;   // inclinação do rabo para cima
+    float cabeca;        // balanço da cabeça
+    bool correndo, acariciado, guia;
+};
+
+// Gato antigo, de primitivas GLUT: usado só se o modelo .obj não for encontrado.
+static void desenhaGatoComPrimitivas(const Pose &p, const GLfloat *corPelo, const GLfloat *corClaro,
+                                     const GLfloat *corColeira, const GLfloat *corOlho) {
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corPelo);
+
+    // Corpo: elipsoide deitado ao longo de z (frente = -z); na corrida, mais esticado e baixo
+    glPushMatrix();
+    glTranslatef(0.0f, p.correndo ? 0.28f : 0.32f, 0.0f);
+    if (p.correndo) elipsoide(0.14f, 0.13f, 0.32f);
+    else            elipsoide(0.16f, 0.15f, 0.28f);
+    glPopMatrix();
+
+    // Patas
+    pata(-0.09f, -0.16f,  p.passada);
+    pata( 0.09f, -0.16f, -p.passada);
+    pata(-0.09f,  0.16f, -p.passada);
+    pata( 0.09f,  0.16f,  p.passada);
+
+    // Rabo: cone preso atrás, gira em torno da base
+    glPushMatrix();
+    glTranslatef(0.0f, 0.38f, 0.26f);
+    glRotatef(p.rabo, 0.0f, 1.0f, 0.0f);
+    glRotatef(p.raboErguido, 1.0f, 0.0f, 0.0f);
+    glutSolidCone(0.04, 0.30, 8, 2);
+    glPopMatrix();
+
+    // Coleira do guia: um toro em volta do pescoço (o toro do GLUT fica em volta do eixo z,
+    // que aqui é o comprimento do corpo).
+    if (p.guia) {
+        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corColeira);
+        glPushMatrix();
+        glTranslatef(0.0f, 0.44f, -0.22f);
+        glutSolidTorus(0.025, 0.10, 8, 16);
+        glPopMatrix();
+        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corPelo);
+    }
+
+    // Cabeça (com orelhas, olhos e focinho dentro do mesmo sistema de coordenadas)
+    glPushMatrix();
+    glTranslatef(0.0f, 0.50f, -0.26f);
+    glRotatef(p.cabeca, 0.0f, 0.0f, 1.0f);
+    glutSolidSphere(0.15, 14, 14);
+
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corClaro);
+    orelha(-0.08f);
+    orelha( 0.08f);
+    glPushMatrix();                      // focinho
+    glTranslatef(0.0f, -0.02f, -0.14f);
+    glutSolidSphere(0.05, 8, 8);
+    glPopMatrix();
+
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corOlho);
+    olho(-0.06f, p.acariciado);
+    olho( 0.06f, p.acariciado);
+    glPopMatrix();
+}
+
+// Uma pata do modelo .obj, presa no ombro ou no quadril, balançando para a frente e para trás.
+static void pataModelo(float x, float z, float anguloGraus, const TrocaCor *trocas, int quant) {
+    glPushMatrix();
+    glTranslatef(x, 0.22f, z);
+    glRotatef(anguloGraus, 1.0f, 0.0f, 0.0f);
+    desenhaObjeto(modeloGato, "pata", trocas, quant);
+    glPopMatrix();
+}
+
+// Gato do modelo .obj (assets/modelos/gato.obj): mesma hierarquia e mesmos pontos de giro do gato
+// de primitivas. O pelo e as partes claras ganham as cores do tipo (laranja ou cinza).
+static void desenhaGatoComModelo(const Pose &p, const GLfloat *corPelo, const GLfloat *corClaro) {
+    TrocaCor cores[] = { { "pelo", corPelo }, { "claro", corClaro } };
+
+    // Corpo: na corrida, mais esticado e baixo (mesma proporção do gato de primitivas)
+    glPushMatrix();
+    glTranslatef(0.0f, p.correndo ? 0.28f : 0.32f, 0.0f);
+    if (p.correndo) glScalef(0.14f / 0.16f, 0.13f / 0.15f, 0.32f / 0.28f);
+    desenhaObjeto(modeloGato, "corpo", cores, 2);
+    glPopMatrix();
+
+    pataModelo(-0.09f, -0.16f,  p.passada, cores, 2);
+    pataModelo( 0.09f, -0.16f, -p.passada, cores, 2);
+    pataModelo(-0.09f,  0.16f, -p.passada, cores, 2);
+    pataModelo( 0.09f,  0.16f,  p.passada, cores, 2);
+
+    // Rabo: preso atrás, gira em torno da base
+    glPushMatrix();
+    glTranslatef(0.0f, 0.38f, 0.26f);
+    glRotatef(p.rabo, 0.0f, 1.0f, 0.0f);
+    glRotatef(p.raboErguido, 1.0f, 0.0f, 0.0f);
+    desenhaObjeto(modeloGato, "rabo", cores, 2);
+    glPopMatrix();
+
+    if (p.guia) {   // coleira azul com sininho
+        glPushMatrix();
+        glTranslatef(0.0f, 0.44f, -0.22f);
+        desenhaObjeto(modeloGato, "coleira");
+        glPopMatrix();
+    }
+
+    // Cabeça, e os olhos presos nela: fechados (achatados em y) enquanto recebe carinho
+    glPushMatrix();
+    glTranslatef(0.0f, 0.50f, -0.26f);
+    glRotatef(p.cabeca, 0.0f, 0.0f, 1.0f);
+    desenhaObjeto(modeloGato, "cabeca", cores, 2);
+    for (int lado = -1; lado <= 1; lado += 2) {
+        glPushMatrix();
+        glTranslatef(lado * 0.06f, 0.035f, -0.128f);
+        if (p.acariciado) glScalef(1.0f, 0.2f, 1.0f);
+        desenhaObjeto(modeloGato, "olho");
+        glPopMatrix();
+    }
+    glPopMatrix();
+}
+
 static void desenhaGato(const Gato &g) {
     // Cores por tipo: o comum é laranja; o guia é cinza, com coleira azul.
     GLfloat laranja[]      = { 0.90f, 0.50f, 0.15f, 1.0f };
@@ -396,58 +527,10 @@ static void desenhaGato(const Gato &g) {
     glTranslatef(g.x, 0.0f, g.z);
     glRotatef(-g.yaw * GRAUS_POR_RADIANO, 0.0f, 1.0f, 0.0f);   // ver comentário no perseguidor
 
-    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, acariciado ? corFeliz : corPelo);
-
-    // Corpo: elipsoide deitado ao longo de z (frente = -z); na corrida, mais esticado e baixo
-    glPushMatrix();
-    glTranslatef(0.0f, correndo ? 0.28f : 0.32f, 0.0f);
-    if (correndo) elipsoide(0.14f, 0.13f, 0.32f);
-    else          elipsoide(0.16f, 0.15f, 0.28f);
-    glPopMatrix();
-
-    // Patas
-    pata(-0.09f, -0.16f,  passada);
-    pata( 0.09f, -0.16f, -passada);
-    pata(-0.09f,  0.16f, -passada);
-    pata( 0.09f,  0.16f,  passada);
-
-    // Rabo: cone preso atrás, gira em torno da base
-    glPushMatrix();
-    glTranslatef(0.0f, 0.38f, 0.26f);
-    glRotatef(rabo, 0.0f, 1.0f, 0.0f);
-    glRotatef(raboErguido, 1.0f, 0.0f, 0.0f);
-    glutSolidCone(0.04, 0.30, 8, 2);
-    glPopMatrix();
-
-    // Coleira do guia: um toro em volta do pescoço (o toro do GLUT fica em volta do eixo z,
-    // que aqui é o comprimento do corpo).
-    if (guia) {
-        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corColeira);
-        glPushMatrix();
-        glTranslatef(0.0f, 0.44f, -0.22f);
-        glutSolidTorus(0.025, 0.10, 8, 16);
-        glPopMatrix();
-        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, acariciado ? corFeliz : corPelo);
-    }
-
-    // Cabeça (com orelhas, olhos e focinho dentro do mesmo sistema de coordenadas)
-    glPushMatrix();
-    glTranslatef(0.0f, 0.50f, -0.26f);
-    glRotatef(cabeca, 0.0f, 0.0f, 1.0f);
-    glutSolidSphere(0.15, 14, 14);
-
-    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corClaro);
-    orelha(-0.08f);
-    orelha( 0.08f);
-    glPushMatrix();                      // focinho
-    glTranslatef(0.0f, -0.02f, -0.14f);
-    glutSolidSphere(0.05, 8, 8);
-    glPopMatrix();
-
-    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, corOlho);
-    olho(-0.06f, acariciado);
-    olho( 0.06f, acariciado);
-    glPopMatrix();
+    const GLfloat *corAtual = acariciado ? corFeliz : corPelo;
+    Pose pose = { passada, rabo, raboErguido, cabeca, correndo, acariciado, guia };
+    if (modeloGato) desenhaGatoComModelo(pose, corAtual, corClaro);
+    else            desenhaGatoComPrimitivas(pose, corAtual, corClaro, corColeira, corOlho);
 
     glPopMatrix();
 

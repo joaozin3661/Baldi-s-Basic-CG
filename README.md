@@ -36,6 +36,14 @@ Também funciona pelo próprio Falcon C++: crie um projeto Multimedia, adicione 
 
 Windows com MSYS2 e freeGLUT: troque `-lglut32` por `-lfreeglut`.
 
+## Som
+
+Os efeitos ficam em `assets/sons/` (WAV) e são gerados por `python ferramentas/gera_sons.py`.
+Para trocar um som, substitua o `.wav` mantendo o nome (PCM 8 ou 16 bits).
+
+- Windows: usa a `winmm` (`-lwinmm`, já na linha acima; no Falcon, confira nas opções do linker).
+- Linux/WSL: usa o programa `paplay`. Sem ele o jogo roda mudo. Para instalar: `sudo apt install pulseaudio-utils`.
+
 ## Controles
 
 - `W` `A` `S` `D` ou setas: andar e girar
