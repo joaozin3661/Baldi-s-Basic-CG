@@ -2,6 +2,7 @@
 #include "mapa.h"
 #include "caminho.h"
 #include "jogo.h"
+#include "som.h"
 #include "jogador.h"
 #include "perseguidor.h"
 #include "texturas.h"
@@ -445,11 +446,14 @@ bool interagePortaSala() {
         // Sai para o corredor, de costas para a porta.
         float yawFora = atan2f((float) (cFora - cPorta), (float) -(lFora - lPorta));
         levaJogador(lFora, cFora, yawFora);
+        tocaSom(SOM_PORTA);
         printf("Saiu da sala de aula\n");
     } else if (portaTrancada()) {
+        tocaSom(SOM_PORTA_TRANCADA);
         printf("Porta trancada: frequencia %d/%d\n", jogo.cadernosColetados, jogo.cadernosTotal);
     } else {
         levaJogador(lDentro, cDentro, OLHA_PARA_OESTE);   // entra olhando para o quadro
+        tocaSom(SOM_PORTA);
         printf("Entrou na sala de aula\n");
     }
     return true;

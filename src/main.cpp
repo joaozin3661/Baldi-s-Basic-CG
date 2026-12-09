@@ -15,6 +15,7 @@
 #include "telas.h"
 #include "sala.h"
 #include "frequencia.h"
+#include "som.h"
 #include <cctype>
 #include <cstdlib>
 #include <ctime>
@@ -105,6 +106,7 @@ static void atualiza() {
     atualizaJogo(dt);
     atualizaSala(dt);   // escurecimento da passagem pela porta
     atualizaFrequencias(dt);   // coleta das folhas de frequência
+    atualizaSom(dt);           // passos, coração, relógio e miados por perto
     if (jogo.estado != JOGO_JOGANDO) {   // nas telas de menu, prova e fim o jogador não anda
         glutPostRedisplay();
         return;
@@ -206,6 +208,7 @@ int main(int argc, char **argv) {
     iniciaJogo();
     iniciaPerseguidor();   // depois de iniciaJogo(): escreve em jogo.perseguidor*
     iniciaGatos();
+    iniciaSom();
     // A partida só começa quando o jogador confirma os comandos na tela de início (telas.cpp).
 
     glutDisplayFunc(display);

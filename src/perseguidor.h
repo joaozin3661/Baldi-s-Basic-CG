@@ -6,6 +6,7 @@
 
 #include "mapa.h"   // ESCALA_MAPA
 
+#define PERSEGUIDOR_QUANT           4      // quantos perseguidores patrulham o labirinto
 #define PERSEGUIDOR_RAIO            0.40f   // raio da esfera envolvente (colisão com o jogador)
 #define PERSEGUIDOR_VEL_BASE        (2.00f * ESCALA_MAPA)   // unidades do mundo por segundo, sem cadernos
 #define PERSEGUIDOR_VEL_POR_CADERNO (0.35f * ESCALA_MAPA)   // acréscimo por caderno coletado
@@ -26,6 +27,7 @@ enum EstadoPerseguidor {
 };
 
 struct Perseguidor {
+    int id;                     // 0 .. PERSEGUIDOR_QUANT-1 (cor da roupa e mensagens)
     float x, z;                 // posição no chão
     float yaw;                  // para onde olha, em radianos (0 = -z, como o jogador)
     EstadoPerseguidor estado;
@@ -42,17 +44,20 @@ struct Perseguidor {
     bool chegouAoInicio;        // arrastando: já pisou no centro da célula 'S'
 };
 
-extern Perseguidor perseguidor;
+extern Perseguidor perseguidores[PERSEGUIDOR_QUANT];
 
-// Coloca o perseguidor na célula CEL_PERSEGUIDOR do mapa, no estado VAGANDO.
+// Coloca os perseguidores no mapa, no estado VAGANDO: o primeiro na célula CEL_PERSEGUIDOR
+// e os outros em células fixas (perseguidor.cpp).
 void iniciaPerseguidor();
 
 // Atualiza percepção, máquina de estados e movimento; dt em segundos.
-// Só chamar em JOGO_JOGANDO. Mantém jogo.perseguidorX/Z e jogo.perseguidorPerseguindo.
+// Só chamar em JOGO_JOGANDO. Mantém jogo.perseguidorX/Z (o mais próximo do aluno) e
+// jogo.perseguidorPerseguindo (algum deles perseguindo ou arrastando).
 // No estado ARRASTANDO também move o jogador, que vai preso atrás dele.
 void atualizaPerseguidor(float dt);
 
-// Verdadeiro enquanto o jogador está nos braços do perseguidor (estado ARRASTANDO).
+// Verdadeiro enquanto o jogador está nos braços de algum perseguidor (estado ARRASTANDO).
+// Só um perseguidor carrega o aluno por vez; os outros perdem o interesse.
 // O main.cpp não deve chamar moveJogador() enquanto isso for verdadeiro.
 bool perseguidorAgarrouJogador();
 

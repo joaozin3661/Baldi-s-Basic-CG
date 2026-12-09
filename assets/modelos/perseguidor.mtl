@@ -1,0 +1,161 @@
+# Materiais de perseguidor.obj (gerado por ferramentas/gera_modelos.py)
+
+newmtl camisa
+Ka 0.200 0.250 0.550
+Kd 0.200 0.250 0.550
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl estampa
+Ka 0.950 0.950 0.920
+Kd 0.950 0.950 0.920
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl calca
+Ka 0.220 0.320 0.550
+Kd 0.220 0.320 0.550
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl tenis
+Ka 0.950 0.950 0.950
+Kd 0.950 0.950 0.950
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl sola
+Ka 0.350 0.350 0.380
+Kd 0.350 0.350 0.380
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl detalhe
+Ka 0.850 0.200 0.150
+Kd 0.850 0.200 0.150
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl mochila
+Ka 0.180 0.190 0.220
+Kd 0.180 0.190 0.220
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl bolso
+Ka 0.850 0.550 0.100
+Kd 0.850 0.550 0.100
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl pele
+Ka 0.900 0.750 0.600
+Kd 0.900 0.750 0.600
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl cabelo0
+Ka 0.250 0.160 0.080
+Kd 0.250 0.160 0.080
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl cabelo1
+Ka 0.120 0.080 0.050
+Kd 0.120 0.080 0.050
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl cabelo2
+Ka 0.080 0.060 0.050
+Kd 0.080 0.060 0.050
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl cabelo3
+Ka 0.850 0.700 0.350
+Kd 0.850 0.700 0.350
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl bone
+Ka 0.800 0.150 0.150
+Kd 0.800 0.150 0.150
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl elastico
+Ka 0.900 0.300 0.600
+Kd 0.900 0.300 0.600
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl oculos
+Ka 0.050 0.050 0.050
+Kd 0.050 0.050 0.050
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl olho
+Ka 0.050 0.050 0.050
+Kd 0.050 0.050 0.050
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl branco
+Ka 0.950 0.950 0.950
+Kd 0.950 0.950 0.950
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl boca
+Ka 0.550 0.200 0.180
+Kd 0.550 0.200 0.180
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2
+
+newmtl batom
+Ka 0.800 0.250 0.350
+Kd 0.800 0.250 0.350
+Ks 0.100 0.100 0.100
+Ns 16
+d 1
+illum 2

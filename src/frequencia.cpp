@@ -2,6 +2,7 @@
 #include "mapa.h"
 #include "caminho.h"
 #include "jogo.h"
+#include "som.h"
 #include "jogador.h"
 #include "texturas.h"
 #include "gl_includes.h"
@@ -209,6 +210,7 @@ void atualizaFrequencias(float dt) {
         f.coletada = true;
         jogo.cadernosColetados++;
         mudaFelicidade(-FELICIDADE_POR_FREQUENCIA);   // estudar cansa: a felicidade cai
+        tocaSom(todosCadernosColetados() ? SOM_FREQUENCIA_OK : SOM_FOLHA);
         if (todosCadernosColetados())
             sprintf(mensagem, "Frequencia completa! A sala da prova esta liberada");
         else
